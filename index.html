@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Access Terminal - Birthday Protocol</title>
+    <style>
+        :root {
+            --neon-cyan: #00f3ff;
+            --neon-purple: #9d00ff;
+            --neon-pink: #ff007f;
+            --dark-bg: #0a0a12;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--dark-bg);
+        }
+
+        /* Screen Wrapper Management */
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* --- SCI-FI LOGIN THEME --- */
+        .scifi-bg {
+            background: radial-gradient(circle at center, #141526 0%, #05050a 100%);
+            color: #fff;
+            border: 1px solid rgba(0, 243, 255, 0.1);
+        }
+
+        .terminal-box {
+            background: rgba(10, 10, 20, 0.85);
+            border: 2px solid var(--neon-cyan);
+            box-shadow: 0 0 25px rgba(0, 243, 255, 0.3);
+            border-radius: 8px;
+            padding: 40px 30px;
+            width: 100%;
+            max-width: 450px;
+            backdrop-filter: blur(10px);
+        }
+
+        .terminal-header {
+            font-family: 'Courier New', Courier, monospace;
+            color: var(--neon-cyan);
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .terminal-question {
+            font-size: 1.4rem;
+            margin-bottom: 30px;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        /* Sci-Fi Inputs and Buttons */
+        .scifi-btn {
+            background: transparent;
+            border: 1px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+            padding: 14px 28px;
+            font-size: 1.1rem;
+            margin: 10px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+            width: 80%;
+            max-width: 250px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .scifi-btn:hover {
+            background: rgba(0, 243, 255, 0.2);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.6);
+            transform: scale(1.02);
+        }
+
+        .scifi-btn:active {
+            background: rgba(0, 243, 255, 0.6);
+            color: #000;
+        }
+
+        .scifi-input {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--neon-purple);
+            color: #fff;
+            padding: 12px 20px;
+            font-size: 1.2rem;
+            border-radius: 4px;
+            width: 100%;
+            max-width: 300px;
+            text-align: center;
+            outline: none;
+            transition: all 0.3s;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        .scifi-input:focus {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.4);
+        }
+
+        .input-hint {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        /* --- CELEBRATION SCREEN THEME (Super Realistic Girl Theme) --- */
+        #celebration-screen {
+            background: linear-gradient(135deg, #fff5f7 0%, #eef5fc 100%);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Soft realistic lighting overlay */
+        #celebration-screen::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 50% 30%, rgba(255,255,255,0.6) 0%, rgba(255,240,245,0.2) 100%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .birthday-card {
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.85);
+            padding: 40px 50px;
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(255, 105, 180, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            max-width: 90%;
+            width: 550px;
+            animation: cardFloat 4s ease-in-out infinite alternate;
+        }
+
+        @keyframes cardFloat {
+            0% { transform: translateY(0px); }
+            100% { transform: translateY(-10px); }
+        }
+
+        .birthday-title {
+            font-size: 3.5rem;
+            background: linear-gradient(45deg, #ff416c, #ff4b2b, #ff8a00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+            margin-bottom: 10px;
+            letter-spacing: -1px;
+        }
+
+        /* Credits Tag styling */
+        .credits-tag {
+            position: absolute;
+            bottom: 25px;
+            right: 25px;
+            font-size: 0.9rem;
+            color: #888e9b;
+            font-weight: 500;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 8px 16px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            z-index: 20;
+            letter-spacing: 0.5px;
+        }
+
+        /* Realistic Balloons Container */
+        .balloon-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* Realistic Balloon Styling */
+        .balloon {
+            position: absolute;
+            width: 85px;
+            height: 102px;
+            border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+            cursor: pointer;
+            pointer-events: auto;
+            transition: transform 0.1s ease;
+            box-shadow: inset -8px -12px 20px rgba(0,0,0,0.15),
+                        inset 8px 8px 15px rgba(255,255,255,0.7),
+                        0 12px 24px rgba(0,0,0,0.1);
+        }
+
+        /* 3D Glossy Light Reflection Spot */
+        .balloon::before {
+            content: '';
+            position: absolute;
+            top: 12px;
+            left: 18px;
+            width: 18px;
+            height: 10px;
+            background: rgba(255,255,255,0.7);
+            border-radius: 50%;
+            transform: rotate(-25deg);
+        }
+
+        /* Balloon Knot/Base */
+        .balloon::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            width: 0;
+            height: 0;
+        }
+
+        /* Color Variations & Base Triangle Matches */
+        .balloon.pink { background: radial-gradient(circle at 35% 35%, #ff9ebb 0%, #ff527b 70%, #cc1643 100%); }
+        .balloon.pink::after { border-bottom: 7px solid #ff527b; }
+
+        .balloon.blue { background: radial-gradient(circle at 35% 35%, #9edeff 0%, #3a9eff 70%, #0066cc 100%); }
+        .balloon.blue::after { border-bottom: 7px solid #3a9eff; }
+
+        .balloon.orange { background: radial-gradient(circle at 35% 35%, #ffcc9e 0%, #ff843a 70%, #cc4c00 100%); }
+        .balloon.orange::after { border-bottom: 7px solid #ff843a; }
+
+        /* Popping Animation Class */
+        .balloon.pop-anim {
+            animation: balloonPop 0.2s ease-out forwards !important;
+            pointer-events: none;
+        }
+
+        @keyframes balloonPop {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.4); opacity: 0.7; filter: blur(2px); }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        /* Responsive Design Adjustments */
+        @media (max-width: 768px) {
+            .birthday-title { font-size: 2.6rem; }
+            .terminal-box { width: 90%; padding: 30px 20px; }
+            .birthday-card { padding: 30px 20px; }
+            .balloon { width: 70px; height: 84px; }
+            .credits-tag { bottom: 15px; right: 15px; font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="screen-1" class="screen scifi-bg active">
+        <div class="terminal-box">
+            <div class="terminal-header">SYS.INIT // IDENTITY_CHECK</div>
+            <div class="terminal-question">WHAT IS YOUR GENDER?</div>
+            <button class="scifi-btn" onclick="handleGender('male')">MALE</button>
+            <button class="scifi-btn" onclick="handleGender('female')">FEMALE</button>
+        </div>
+    </div>
+
+    <div id="screen-2" class="screen scifi-bg">
+        <div class="terminal-box">
+            <div class="terminal-header">SYS.SECURITY // VERIFY_DOB</div>
+            <div class="terminal-question">WHAT IS YOUR DATE OF BIRTH?</div>
+            <input type="text" id="dob-input" class="scifi-input" placeholder="DD/MM/YYYY" autocomplete="off">
+            <div class="input-hint">Press ENTER to commit key</div>
+        </div>
+    </div>
+
+    <div id="screen-3" class="screen scifi-bg">
+        <div class="terminal-box">
+            <div class="terminal-header">SYS.AUTH // CRITICAL_NAME</div>
+            <div class="terminal-question">WHAT IS YOUR NAME?</div>
+            <input type="text" id="name-input" class="scifi-input" placeholder="Enter designated name" autocomplete="off">
+            <div class="input-hint">Press ENTER to authorize sequence</div>
+        </div>
+    </div>
+
+    <div id="celebration-screen" class="screen">
+        <div class="balloon-container" id="balloon-zone"></div>
+        
+        <div class="birthday-card">
+            <h1 class="birthday-title">Happy Birthday Airah!</h1>
+        </div>
+
+        <div class="credits-tag">by om swaroop</div>
+    </div>
+
+    <script>
+        // --- AUDIO SYNTHESIZER ENGINE (Web Audio API) ---
+        const AudioEngine = {
+            ctx: null,
+
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            },
+
+            // Interface interaction sound
+            playClick(isDarken = false) {
+                this.init();
+                let osc = this.ctx.createOscillator();
+                let gain = this.ctx.createGain();
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                osc.type = 'sine';
+                // Deeper tone if darken/selected action occurs
+                osc.frequency.setValueAtTime(isDarken ? 220 : 580, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(isDarken ? 80 : 150, this.ctx.currentTime + 0.12);
+                
+                gain.gain.setValueAtTime(0.15, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.12);
+                
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.12);
+            },
+
+            // Mechanical switch typing noise
+            playMechKey() {
+                this.init();
+                let osc = this.ctx.createOscillator();
+                let gain = this.ctx.createGain();
+                let filter = this.ctx.createBiquadFilter();
+
+                osc.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                osc.type = 'triangle';
+                // Mimic sharp tactile spring click
+                osc.frequency.setValueAtTime(1200, this.ctx.currentTime);
+                osc.frequency.setValueAtTime(300, this.ctx.currentTime + 0.02);
+
+                filter.type = 'bandpass';
+                filter.frequency.setValueAtTime(1000, this.ctx.currentTime);
+
+                gain.gain.setValueAtTime(0.1, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.005, this.ctx.currentTime + 0.05);
+
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.06);
+            },
+
+            // Realistic balloon bursting simulation
+            playPop() {
+                this.init();
+                // Create audio buffer containing short burst of white noise
+                let bufferSize = this.ctx.sampleRate * 0.12; 
+                let buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                let data = buffer.getChannelData(0);
+                
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = Math.random() * 2 - 1;
+                }
+
+                let noiseNode = this.ctx.createBufferSource();
+                noiseNode.buffer = buffer;
+
+                let filter = this.ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                // Lowpass filter curves down quickly for structural echo of latex breaking
+                filter.frequency.setValueAtTime(450, this.ctx.currentTime);
+                filter.frequency.exponentialRampToValueAtTime(60, this.ctx.currentTime + 0.08);
+
+                let gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(0.4, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.1);
+
+                noiseNode.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                noiseNode.start();
+                noiseNode.stop(this.ctx.currentTime + 0.12);
+            }
+        };
+
+        // --- STAGE ROUTER & NAVIGATION CONTROLLERS ---
+        function switchScreen(currentId, nextId) {
+            document.getElementById(currentId).classList.remove('active');
+            const nextScreen = document.getElementById(nextId);
+            nextScreen.classList.add('active');
+            
+            // Generate festive assets instantly if accessing final dashboard
+            if(nextId === 'celebration-screen') {
+                spawnBalloonsLoop();
+            }
+        }
+
+        // Screen 1 Handler
+        function handleGender(gender) {
+            AudioEngine.playClick(true);
+            if (gender.toLowerCase() === 'female') {
+                setTimeout(() => switchScreen('screen-1', 'screen-2'), 250);
+            }
+        }
+
+        // Screen 2 Configuration
+        const dobInput = document.getElementById('dob-input');
+        dobInput.addEventListener('input', () => AudioEngine.playMechKey());
+        dobInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                if (this.value.trim() === '18/6/2016') {
+                    AudioEngine.playClick();
+                    switchScreen('screen-2', 'screen-3');
+                }
+            }
+        });
+
+        // Screen 3 Configuration
+        const nameInput = document.getElementById('name-input');
+        nameInput.addEventListener('input', () => AudioEngine.playMechKey());
+        nameInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                if (this.value.trim().toLowerCase() === 'airah') {
+                    AudioEngine.playClick();
+                    switchScreen('screen-3', 'celebration-screen');
+                }
+            }
+        });
+
+
+        // --- REALISTIC CELEBRATION SIMULATOR ---
+        const balloonColors = ['pink', 'blue', 'orange'];
+        const balloonZone = document.getElementById('balloon-zone');
+
+        function createBalloon() {
+            if (document.getElementById('celebration-screen').classList.contains('active') === false) return;
+
+            const balloon = document.createElement('div');
+            const chosenColor = balloonColors[Math.floor(Math.random() * balloonColors.length)];
+            
+            balloon.className = `balloon ${chosenColor}`;
+            
+            // Random styling distribution adjustments for varied layout realism
+            const randomX = Math.random() * 90; 
+            balloon.style.left = `${randomX}%`;
+            balloon.style.bottom = `-120px`;
+            
+            // Soft parallax variations
+            const speed = 3 + Math.random() * 4; 
+            const horizontalWobble = 1 + Math.random() * 2;
+            const wobbleSpeed = 1 + Math.random() * 2;
+
+            balloonZone.appendChild(balloon);
+
+            // Run rendering and floating timelines using active Javascript translation frame hooks
+            let currentBottom = -120;
+            let startTime = Date.now();
+
+            function floatUp() {
+                if (!balloon.parentElement) return;
+                
+                currentBottom += (speed / 3);
+                let elapsed = (Date.now() - startTime) / 1000;
+                let lateralShift = Math.sin(elapsed * wobbleSpeed) * (horizontalWobble * 10);
+
+                balloon.style.bottom = `${currentBottom}px`;
+                balloon.style.transform = `translateX(${lateralShift}px)`;
+
+                // Auto-cleanup if floating past boundary line undetected
+                if (currentBottom > window.innerHeight + 150) {
+                    balloon.remove();
+                } else {
+                    requestAnimationFrame(floatUp);
+                }
+            }
+            
+            requestAnimationFrame(floatUp);
+
+            // Pop Trigger Execution binding
+            balloon.addEventListener('mousedown', (e) => popAction(e, balloon));
+            balloon.addEventListener('touchstart', (e) => {
+                e.preventDefault(); // Prevents double firing events on touch screens
+                popAction(e, balloon);
+            });
+        }
+
+        function popAction(event, targetElement) {
+            if (targetElement.classList.contains('pop-anim')) return;
+            
+            AudioEngine.playPop();
+            targetElement.classList.add('pop-anim');
+            
+            setTimeout(() => {
+                targetElement.remove();
+            }, 200);
+        }
+
+        function spawnBalloonsLoop() {
+            // Immediate cluster injection upon login execution
+            for(let i=0; i < 9; i++) {
+                setTimeout(createBalloon, i * 400);
+            }
+            // Sustained perpetual timeline flow loops
+            setInterval(createBalloon, 800);
+        }
+    </script>
+</body>
+</html>
